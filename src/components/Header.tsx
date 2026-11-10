@@ -111,7 +111,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onResetData}
-              title="Vrati demo podatke"
+              title="Osveži kalendar"
               className="p-2 rounded-xl text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 border border-zinc-800/80 transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
