@@ -6,6 +6,7 @@ import {
   Artist,
   ArtistFilter,
   ServiceFilter,
+  ServiceType,
   ViewMode,
 } from '@/types/schedule';
 import {
@@ -21,7 +22,7 @@ import {
 import { formatDateToISO } from '@/lib/dateUtils';
 import { Header } from '@/components/Header';
 import { DayView } from '@/components/DayView';
-import { WeekView } from '@/components/WeekView';
+import { PersonalWeekView } from '@/components/PersonalWeekView';
 import { MonthView } from '@/components/MonthView';
 import { AppointmentModal } from '@/components/AppointmentModal';
 import { DeleteConfirmModal } from '@/components/DeleteConfirmModal';
@@ -33,7 +34,7 @@ export default function Home() {
 
   // Filters & Navigation State
   const [currentDate, setCurrentDate] = useState<string>('');
-  const [viewMode, setViewMode] = useState<ViewMode>('day');
+  const [viewMode, setViewMode] = useState<ViewMode>('personal'); // Default to personal 7-day mobile focus
   const [artistFilter, setArtistFilter] = useState<ArtistFilter>('all');
   const [serviceFilter, setServiceFilter] = useState<ServiceFilter>('all');
 
@@ -42,6 +43,7 @@ export default function Home() {
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [modalDefaultDate, setModalDefaultDate] = useState<string>('');
   const [modalFixedArtist, setModalFixedArtist] = useState<Artist | null>(null);
+  const [modalDefaultService, setModalDefaultService] = useState<ServiceType | undefined>(undefined);
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [appointmentToDelete, setAppointmentToDelete] = useState<Appointment | null>(null);
@@ -117,13 +119,15 @@ export default function Home() {
     setEditingAppointment(appointment);
     setModalDefaultDate(appointment.date);
     setModalFixedArtist(null);
+    setModalDefaultService(appointment.service);
     setIsModalOpen(true);
   };
 
-  const handleOpenNew = (fixedArtist?: Artist, date?: string) => {
+  const handleOpenNew = (fixedArtist?: Artist, date?: string, defaultService?: ServiceType) => {
     setEditingAppointment(null);
     setModalDefaultDate(date || currentDate);
     setModalFixedArtist(fixedArtist || null);
+    setModalDefaultService(defaultService);
     setIsModalOpen(true);
   };
 
@@ -153,24 +157,16 @@ export default function Home() {
     }
   };
 
-  const handleResetData = () => {
-    refreshAppointments();
+  const handleResetData = async () => {
+    await refreshAppointments();
   };
 
-  if (!isLoaded) {
-    return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-400 flex items-center justify-center">
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <div className="w-2.5 h-2.5 rounded-full bg-zinc-400 animate-ping" />
-          <span>Učitavanje studija...</span>
-        </div>
-      </div>
-    );
-  }
+  // Studio/business appointments (tattoo & piercing only) for studio calendar views
+  const studioAppointments = appointments.filter((a) => a.service !== 'personal');
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col font-sans selection:bg-rose-500/30">
-      {/* Sticky Studio Header */}
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-sans selection:bg-rose-500 selection:text-white">
+      {/* Sticky Top Header */}
       <Header
         currentDate={currentDate}
         onDateChange={setCurrentDate}
@@ -189,30 +185,25 @@ export default function Home() {
         {viewMode === 'day' ? (
           <DayView
             currentDate={currentDate}
-            appointments={appointments}
+            appointments={studioAppointments}
             artistFilter={artistFilter}
             serviceFilter={serviceFilter}
             onEdit={handleOpenEdit}
             onDelete={handleOpenDelete}
             onQuickAdd={(artist) => handleOpenNew(artist, currentDate)}
           />
-        ) : viewMode === 'week' ? (
-          <WeekView
+        ) : viewMode === 'personal' ? (
+          <PersonalWeekView
             currentDate={currentDate}
+            onDateChange={setCurrentDate}
             appointments={appointments}
-            artistFilter={artistFilter}
-            serviceFilter={serviceFilter}
-            onSelectDate={(date) => {
-              setCurrentDate(date);
-              setViewMode('day');
-            }}
             onEdit={handleOpenEdit}
-            onQuickAddForDate={(date) => handleOpenNew(undefined, date)}
+            onQuickAdd={(artist, date, defService) => handleOpenNew(artist, date, defService)}
           />
         ) : (
           <MonthView
             currentDate={currentDate}
-            appointments={appointments}
+            appointments={studioAppointments}
             artistFilter={artistFilter}
             serviceFilter={serviceFilter}
             onSelectDate={(date) => {
@@ -233,6 +224,8 @@ export default function Home() {
         initialAppointment={editingAppointment}
         defaultDate={modalDefaultDate}
         fixedArtist={modalFixedArtist}
+        defaultService={modalDefaultService}
+        appointments={appointments}
       />
 
       {/* Delete Confirmation Modal */}

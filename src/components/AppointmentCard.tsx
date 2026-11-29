@@ -3,7 +3,7 @@
 import React from 'react';
 import { Appointment, ARTISTS } from '@/types/schedule';
 import { calculateEndTime, formatDurationLabel } from '@/lib/dateUtils';
-import { Sparkles, Trash2, Edit3, Clock } from 'lucide-react';
+import { Sparkles, Trash2, Edit3, Clock, HeartHandshake } from 'lucide-react';
 
 interface AppointmentCardProps {
   appointment: Appointment;
@@ -17,6 +17,7 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
   onDelete,
 }) => {
   const isDunja = appointment.artist === 'dunja';
+  const isPersonal = appointment.service === 'personal';
   const artistConfig = ARTISTS[appointment.artist];
   const endTime = calculateEndTime(appointment.startTime, appointment.durationMinutes);
   const isTattoo = appointment.service === 'tattoo';
@@ -25,7 +26,9 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
     <div
       onClick={() => onEdit(appointment)}
       className={`group relative rounded-2xl p-4 transition-all duration-200 cursor-pointer border ${
-        isDunja
+        isPersonal
+          ? 'bg-gradient-to-br from-purple-950/70 via-zinc-900/90 to-zinc-950/90 border-purple-500/40 hover:border-purple-400/80 shadow-[0_4px_20px_rgba(168,85,247,0.12)] hover:shadow-[0_4px_25px_rgba(168,85,247,0.22)]'
+          : isDunja
           ? 'bg-gradient-to-br from-zinc-950/90 via-zinc-900/90 to-rose-950/25 border-rose-500/30 hover:border-rose-400/60 shadow-[0_4px_20px_rgba(244,63,94,0.08)] hover:shadow-[0_4px_25px_rgba(244,63,94,0.18)]'
           : 'bg-gradient-to-br from-zinc-900/90 via-zinc-900/80 to-zinc-950/90 border-zinc-700/60 hover:border-zinc-500/80 shadow-[0_4px_20px_rgba(0,0,0,0.4)] hover:shadow-[0_4px_25px_rgba(113,113,122,0.15)]'
       }`}
@@ -35,23 +38,36 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
         <div className="flex items-center gap-2">
           {/* Artist Chip */}
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide border ${artistConfig.badgeClass}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide border ${
+              isPersonal
+                ? 'bg-purple-950/80 text-purple-200 border-purple-500/50'
+                : artistConfig.badgeClass
+            }`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${artistConfig.dotColor}`} />
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                isPersonal ? 'bg-purple-400' : artistConfig.dotColor
+              }`}
+            />
             {artistConfig.name}
           </span>
 
           {/* Service badge */}
           <span
             className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md ${
-              isTattoo
+              isPersonal
+                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                : isTattoo
                 ? 'bg-zinc-800/80 text-zinc-300 border border-zinc-700/50'
-                : isDunja
-                ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                : 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/30'
+                : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
             }`}
           >
-            {isTattoo ? (
+            {isPersonal ? (
+              <>
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                Lično
+              </>
+            ) : isTattoo ? (
               <>
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                 Tattoo
@@ -77,7 +93,7 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
         </div>
       </div>
 
-      {/* Main Content: Client Name */}
+      {/* Main Content: Title / Client Name */}
       <div className="mb-1.5">
         <h4 className="text-base font-semibold text-zinc-100 group-hover:text-white transition-colors flex items-center justify-between">
           <span>{appointment.clientName}</span>
@@ -86,7 +102,7 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
 
       {/* Description / What is being done */}
       <p className="text-sm text-zinc-400 line-clamp-2 leading-relaxed">
-        {appointment.description || 'Nema dodatnog opisa'}
+        {appointment.description || (isPersonal ? 'Privatna obaveza' : 'Nema dodatnog opisa')}
       </p>
 
       {/* Action buttons on hover / touch */}

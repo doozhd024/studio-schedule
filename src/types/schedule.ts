@@ -1,5 +1,5 @@
 export type Artist = 'bojan' | 'dunja';
-export type ServiceType = 'tattoo' | 'piercing';
+export type ServiceType = 'tattoo' | 'piercing' | 'personal';
 
 export type DurationOption = number;
 
@@ -13,11 +13,20 @@ export interface Appointment {
   startTime: string; // Format: HH:mm
   durationMinutes: number;
   createdAt: string;
+  personalCategory?: string;
 }
 
-export type ViewMode = 'day' | 'week' | 'month';
+export type ViewMode = 'day' | 'personal' | 'month';
 export type ArtistFilter = 'all' | 'bojan' | 'dunja';
-export type ServiceFilter = 'all' | 'tattoo' | 'piercing';
+export type ServiceFilter = 'all' | 'tattoo' | 'piercing' | 'personal';
+
+export const PERSONAL_SUGGESTIONS: string[] = [
+  'Nokti',
+  'Epilacija',
+  'Trening',
+  'Privatno',
+  'Odmor',
+];
 
 export const DURATION_PRESETS: { value: DurationOption; label: string }[] = [
   { value: 30, label: '30 min' },
