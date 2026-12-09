@@ -17,6 +17,7 @@ import {
   Plus,
   Calendar,
   Layers,
+  Trash2,
 } from 'lucide-react';
 
 interface PersonalWeekViewProps {
@@ -24,6 +25,7 @@ interface PersonalWeekViewProps {
   onDateChange: (date: string) => void;
   appointments: Appointment[];
   onEdit: (appointment: Appointment) => void;
+  onDelete?: (id: string) => void;
   onQuickAdd: (artist: Artist, date: string, defaultService?: 'personal' | 'tattoo') => void;
 }
 
@@ -34,6 +36,7 @@ export const PersonalWeekView: React.FC<PersonalWeekViewProps> = ({
   onDateChange,
   appointments,
   onEdit,
+  onDelete,
   onQuickAdd,
 }) => {
   const [selectedArtist, setSelectedArtist] = useState<Artist | 'all'>('dunja');
@@ -246,6 +249,7 @@ export const PersonalWeekView: React.FC<PersonalWeekViewProps> = ({
             serviceFilter="all"
             onSelectDate={onDateChange}
             onEdit={onEdit}
+            onDelete={onDelete}
             onQuickAddForDate={(d) => {
               const activeArtist: Artist = selectedArtist === 'bojan' ? 'bojan' : 'dunja';
               onQuickAdd(activeArtist, d, 'personal');
@@ -400,11 +404,24 @@ export const PersonalWeekView: React.FC<PersonalWeekViewProps> = ({
                             </div>
                           </div>
 
-                          {/* Duration badge */}
-                          <div className="flex-shrink-0 text-right">
+                          {/* Duration badge & Delete button */}
+                          <div className="flex-shrink-0 flex items-center gap-1 sm:gap-1.5 text-right">
                             <span className="text-[11px] font-semibold text-zinc-400 px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800">
                               {formatDurationLabel(app.durationMinutes)}
                             </span>
+                            {onDelete && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDelete(app.id);
+                                }}
+                                className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-950/40 active:scale-95 transition-colors"
+                                title="Obriši"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </div>
                       );

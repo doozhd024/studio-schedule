@@ -8,6 +8,7 @@ interface DeleteConfirmModalProps {
   onClose: () => void;
   onConfirm: () => void;
   clientName?: string;
+  isPersonal?: boolean;
 }
 
 export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
@@ -15,6 +16,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   onClose,
   onConfirm,
   clientName,
+  isPersonal = false,
 }) => {
   if (!isOpen) return null;
 
@@ -26,10 +28,21 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
         </div>
 
         <div>
-          <h3 className="text-base font-bold text-white">Brisanje termina</h3>
+          <h3 className="text-base font-bold text-white">
+            {isPersonal ? 'Brisanje obaveze' : 'Brisanje termina'}
+          </h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Da li sigurno želiš da obrišeš termin za klijenta{' '}
-            <span className="text-white font-semibold">{clientName || 'odabranog'}</span>?
+            {isPersonal ? (
+              <>
+                Da li sigurno želiš da ukloniš obavezu{' '}
+                <span className="text-purple-300 font-semibold">{clientName || 'odabranu'}</span>?
+              </>
+            ) : (
+              <>
+                Da li sigurno želiš da obrišeš termin za klijenta{' '}
+                <span className="text-white font-semibold">{clientName || 'odabranog'}</span>?
+              </>
+            )}
           </p>
         </div>
 
@@ -46,7 +59,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             onClick={onConfirm}
             className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-950 transition-colors"
           >
-            Obriši termin
+            {isPersonal ? 'Obriši obavezu' : 'Obriši termin'}
           </button>
         </div>
       </div>
