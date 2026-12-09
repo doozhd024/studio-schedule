@@ -14,7 +14,7 @@ import {
   addMonths,
   MonthGridDay,
 } from '@/lib/dateUtils';
-import { Plus, CalendarDays, X, Calendar, ChevronRight } from 'lucide-react';
+import { Plus, CalendarDays, X, Calendar, ChevronRight, Trash2 } from 'lucide-react';
 
 interface MonthViewProps {
   currentDate: string;
@@ -23,6 +23,7 @@ interface MonthViewProps {
   serviceFilter: ServiceFilter;
   onSelectDate: (date: string) => void;
   onEdit: (appointment: Appointment) => void;
+  onDelete?: (id: string) => void;
   onQuickAddForDate: (date: string) => void;
 }
 
@@ -33,6 +34,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
   serviceFilter,
   onSelectDate,
   onEdit,
+  onDelete,
   onQuickAddForDate,
 }) => {
   const [todayISO, setTodayISO] = useState<string>('');
@@ -392,10 +394,24 @@ export const MonthView: React.FC<MonthViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex items-center gap-1.5 flex-shrink-0">
                         <span className="text-[11px] font-semibold text-zinc-400 px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800">
                           {formatDurationLabel(app.durationMinutes)}
                         </span>
+                        {onDelete && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedDayDate(null);
+                              onDelete(app.id);
+                            }}
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-950/40 active:scale-95 transition-colors"
+                            title="Obriši"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         <ChevronRight className="w-4 h-4 text-zinc-500" />
                       </div>
                     </div>

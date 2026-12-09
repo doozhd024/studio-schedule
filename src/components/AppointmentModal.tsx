@@ -9,7 +9,7 @@ import {
   PERSONAL_SUGGESTIONS,
   ARTISTS,
 } from '@/types/schedule';
-import { X, Sparkles, Clock, Calendar as CalendarIcon, User, AlignLeft, AlertCircle } from 'lucide-react';
+import { X, Sparkles, Clock, Calendar as CalendarIcon, User, AlignLeft, AlertCircle, Trash2 } from 'lucide-react';
 import {
   calculateEndTime,
   formatDurationLabel,
@@ -21,6 +21,7 @@ interface AppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (appointment: Omit<Appointment, 'id' | 'createdAt'> & { id?: string }) => void;
+  onDelete?: (id: string) => void;
   initialAppointment?: Appointment | null;
   defaultDate: string;
   fixedArtist?: Artist | null;
@@ -32,6 +33,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   isOpen,
   onClose,
   onSave,
+  onDelete,
   initialAppointment,
   defaultDate,
   fixedArtist,
@@ -186,13 +188,28 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 : 'Klijentski termin za tetovažu ili pirsing'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            {initialAppointment && onDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onDelete(initialAppointment.id);
+                }}
+                className="p-2 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
+                title={initialAppointment.service === 'personal' ? 'Obriši obavezu' : 'Obriši termin'}
+              >
+                <Trash2 className="w-5 h-5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Form Body */}
@@ -495,6 +512,20 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
           {/* Footer Submit */}
           <div className="pt-2 flex items-center gap-2 sm:gap-3">
+            {initialAppointment && onDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onDelete(initialAppointment.id);
+                }}
+                className="py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl border border-rose-500/30 text-rose-400 hover:text-rose-200 hover:bg-rose-950/40 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5"
+                title="Obriši"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Obriši</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}

@@ -198,6 +198,7 @@ export default function Home() {
             onDateChange={setCurrentDate}
             appointments={appointments}
             onEdit={handleOpenEdit}
+            onDelete={handleOpenDelete}
             onQuickAdd={(artist, date, defService) => handleOpenNew(artist, date, defService)}
           />
         ) : (
@@ -211,6 +212,7 @@ export default function Home() {
               setViewMode('day');
             }}
             onEdit={handleOpenEdit}
+            onDelete={handleOpenDelete}
             onQuickAddForDate={(date) => handleOpenNew(undefined, date)}
           />
         )}
@@ -221,6 +223,7 @@ export default function Home() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={handleSaveAppointment}
+        onDelete={handleOpenDelete}
         initialAppointment={editingAppointment}
         defaultDate={modalDefaultDate}
         fixedArtist={modalFixedArtist}
@@ -234,6 +237,7 @@ export default function Home() {
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={handleConfirmDelete}
         clientName={appointmentToDelete?.clientName}
+        isPersonal={appointmentToDelete?.service === 'personal'}
       />
     </div>
   );
